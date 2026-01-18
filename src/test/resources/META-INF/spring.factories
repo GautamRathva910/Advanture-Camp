@@ -1,0 +1,2 @@
+org.springframework.test.context.ContextCustomizerFactory = \
+    com.advanturecamp.app.config.SqlTestContainersSpringContextCustomizerFactory
