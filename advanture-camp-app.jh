@@ -1,0 +1,167 @@
+application {
+  config {
+    applicationType monolith
+    baseName advanture
+    packageName com.advanture.app
+    authenticationType jwt
+    databaseType sql
+    prodDatabaseType mysql
+    devDatabaseType mysql
+    buildTool maven
+    serverPort 8080
+  }
+  entities *
+}
+
+////////////////////////////////////////////////////
+// ENUMS
+////////////////////////////////////////////////////
+
+enum LeadStatus {
+  NEW,
+  CONTACTED,
+  QUOTED,
+  BOOKED,
+  LOST
+}
+
+enum BookingStatus {
+  TENTATIVE,
+  CONFIRMED,
+  CANCELLED,
+  COMPLETED
+}
+
+enum SupplierType {
+  HOTEL,
+  TRANSPORT,
+  GUIDE,
+  ACTIVITY
+}
+
+enum InvoiceStatus {
+  UNPAID,
+  PARTIAL,
+  PAID
+}
+
+enum PaymentMethod {
+  CASH,
+  BANK_TRANSFER,
+  CARD,
+  ONLINE
+}
+
+enum TaskStatus {
+  PENDING,
+  COMPLETED
+}
+
+////////////////////////////////////////////////////
+// RBAC ENTITIES
+////////////////////////////////////////////////////
+
+entity Role {
+  name String required unique
+  description String
+}
+
+entity Permission {
+  name String required unique
+  description String
+}
+
+relationship ManyToMany {
+  Role{permissions} to Permission{roles}
+}
+
+////////////////////////////////////////////////////
+// CORE CRM ENTITIES
+////////////////////////////////////////////////////
+
+entity User {
+  name String required
+  email String required unique
+  phone String
+  password String required
+  active Boolean
+}
+
+entity Lead {
+  name String required
+  email String
+  phone String
+  source String
+  destination String
+  travelStartDate LocalDate
+  travelEndDate LocalDate
+  noOfTravelers Integer
+  budgetMin BigDecimal
+  budgetMax BigDecimal
+  status LeadStatus required
+  notes TextBlob
+}
+
+entity Customer {
+  name String required
+  email String
+  phone String
+}
+
+entity Tour {
+  name String required
+  destination String
+  durationDays Integer
+  basePrice BigDecimal
+  active Boolean
+}
+
+entity Booking {
+  bookingReference String required unique
+  bookingDate LocalDate
+  travelStartDate LocalDate
+  travelEndDate LocalDate
+  totalAmount BigDecimal
+  status BookingStatus required
+}
+
+entity Invoice {
+  invoiceNumber String required unique
+  invoiceDate LocalDate
+  totalAmount BigDecimal
+  status InvoiceStatus required
+}
+
+entity Payment {
+  paymentDate LocalDate
+  amount BigDecimal
+  method PaymentMethod required
+}
+
+entity Task {
+  title String required
+  dueDate LocalDate
+  status TaskStatus required
+}
+
+////////////////////////////////////////////////////
+// RELATIONSHIPS
+////////////////////////////////////////////////////
+
+relationship ManyToOne {
+  User{role} to Role
+  Lead{assignedTo} to User
+  Booking{customer} to Customer
+  Booking{tour} to Tour
+  Invoice{booking} to Booking
+  Payment{invoice} to Invoice
+  Task{assignedTo} to User
+}
+
+////////////////////////////////////////////////////
+// DTOs, Services, Pagination
+////////////////////////////////////////////////////
+
+dto all with mapstruct
+service all with serviceClass
+paginate all with pagination
